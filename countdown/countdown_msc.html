@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Countdown Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000000;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            text-align: center;
+            padding: 40px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            font-weight: 300;
+            letter-spacing: 3px;
+        }
+
+        .target-time {
+            font-size: 1.5em;
+            margin-bottom: 60px;
+            opacity: 0.7;
+            font-weight: 300;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .time-unit {
+            padding: 30px;
+            min-width: 120px;
+        }
+
+        .time-value {
+            font-size: 4.5em;
+            font-weight: 200;
+            display: block;
+            line-height: 1;
+        }
+
+        .time-label {
+            font-size: 1em;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 15px;
+            opacity: 0.5;
+            font-weight: 300;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .countdown {
+                gap: 20px;
+            }
+            
+            .time-unit {
+                min-width: 80px;
+                padding: 20px;
+            }
+            
+            .time-value {
+                font-size: 3em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>NYCBC MSC</h1>
+        <div class="target-time" id="targetDate">Next Sunday at 11:15 AM</div>
+        
+        <div class="countdown">
+            <div class="time-unit">
+                <span class="time-value" id="days">0</span>
+                <span class="time-label">Days</span>
+            </div>
+            <div class="time-unit">
+                <span class="time-value" id="hours">00</span>
+                <span class="time-label">Hours</span>
+            </div>
+            <div class="time-unit">
+                <span class="time-value" id="minutes">00</span>
+                <span class="time-label">Minutes</span>
+            </div>
+            <div class="time-unit">
+                <span class="time-value" id="seconds">00</span>
+                <span class="time-label">Seconds</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let showMessage = false;
+        let messageEndTime = null;
+
+        function getTorontoTime() {
+            const options = { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            const formatter = new Intl.DateTimeFormat('en-CA', options);
+            const parts = formatter.formatToParts(new Date());
+            
+            const year = parts.find(p => p.type === 'year').value;
+            const month = parts.find(p => p.type === 'month').value;
+            const day = parts.find(p => p.type === 'day').value;
+            const hour = parts.find(p => p.type === 'hour').value;
+            const minute = parts.find(p => p.type === 'minute').value;
+            const second = parts.find(p => p.type === 'second').value;
+            
+            return new Date(`${year}-${month}-${day}T${hour}:${minute}:${second}`);
+        }
+
+        function getNextSunday() {
+            const now = getTorontoTime();
+            const target = new Date(now);
+            
+            target.setHours(11, 15, 0, 0);
+            
+            const currentDay = now.getDay();
+            let daysUntilSunday = 0 - currentDay;
+            
+            if (daysUntilSunday < 0 || (daysUntilSunday === 0 && now >= target)) {
+                daysUntilSunday += 7;
+            }
+            
+            target.setDate(target.getDate() + daysUntilSunday);
+            
+            return target;
+        }
+
+        function updateCountdown() {
+            const now = getTorontoTime();
+            const target = getNextSunday();
+            let diff = target - now;
+
+            // Check if countdown just hit 0 (within 1 second to catch it)
+            if (diff <= 1000 && diff >= -1000 && !showMessage) {
+                showMessage = true;
+                messageEndTime = now.getTime() + 60000; // Show message for 1 minute
+            }
+
+            // After 1 minute, stop showing message
+            if (showMessage && now.getTime() >= messageEndTime) {
+                showMessage = false;
+                messageEndTime = null;
+            }
+
+            if (showMessage) {
+                // Hide countdown and show message
+                document.querySelector('.countdown').style.display = 'none';
+                document.getElementById('targetDate').textContent = 'COUNTDOWN TIME ON';
+            } else {
+                // Show countdown
+                document.querySelector('.countdown').style.display = 'flex';
+                
+                if (diff < 0) diff = 0;
+                
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                document.getElementById('days').textContent = days;
+                document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+                document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+                document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+                
+                const dateStr = target.toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric'
+                });
+                document.getElementById('targetDate').textContent = `${dateStr} at 11:15 AM`;
+            }
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+    </script>
+</body>
+</html>

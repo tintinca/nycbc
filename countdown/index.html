@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Countdown</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div id="countdown" class="countdown-grid">
+            <div class="time-unit">
+                <span id="days" class="number">00</span>
+                <span class="label">DAYS</span>
+            </div>
+            <div class="separator">:</div>
+            <div class="time-unit">
+                <span id="hours" class="number">00</span>
+                <span class="label">HRS</span>
+            </div>
+            <div class="separator">:</div>
+            <div class="time-unit">
+                <span id="minutes" class="number">00</span>
+                <span class="label">MINS</span>
+            </div>
+            <div class="separator">:</div>
+            <div class="time-unit">
+                <span id="seconds" class="number">00</span>
+                <span class="label">SECS</span>
+            </div>
+        </div>
+        <div id="message" class="hidden">敬拜开始</div>
+        <div id="target-info">NEXT SESSION: SUNDAY 11:15 AM (TORONTO)</div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
